@@ -177,7 +177,7 @@ function mqttDB(){return new Promise((res,rej)=>{
   const snap=r=>({docs:Object.keys(cache).filter(k=>roomOf(k)===r).map(k=>({id:k,data:()=>cache[k]}))});
   return{doc:p=>{const id=p.split('/').pop(),r=roomOf(id);return{
     set:d=>new Promise((ok,no)=>{cache[id]=d;fire(r);cli.publish(top(id),JSON.stringify(d),{qos:1,retain:true},e=>e?no(e):ok())}),
-    get:async()=>{await ensure(r);for(let i=0;i<10&&!cache[id]&&id.endsWith('-r');i++)await new Promise(ok=>setTimeout(ok,500));return{exists:!!cache[id],data:()=>cache[id]}}}},
+    get:async(patient)=>{await ensure(r);for(let i=0;patient&&i<10&&!cache[id];i++)await new Promise(ok=>setTimeout(ok,500));return{exists:!!cache[id],data:()=>cache[id]}}}},
    collection:()=>({where:(f,op,v)=>({get:async()=>{await ensure(v);return snap(v)},
     onSnapshot:cb=>{ensure(v);let tm;const fn=()=>{clearTimeout(tm);tm=setTimeout(()=>cb(snap(v)),60)};(L[v]=L[v]||[]).push(fn);fn();return()=>{L[v]=L[v].filter(x=>x!==fn)}}})})}}}
 
@@ -253,7 +253,7 @@ async function createRoom(name){
  enter(c,name)}
 async function joinRoom(c,name){
  if(!db)return toast('還沒連上遊戲伺服器，請稍等或重新整理');
- const s=await db.doc('wyp/'+c+'-r').get().catch(()=>null);if(!s||!s.exists)return toast('找不到房號 '+c);
+ const s=await db.doc('wyp/'+c+'-r').get(true).catch(()=>null);if(!s||!s.exists)return toast('找不到房號 '+c);
  const j=await db.doc('wyp/'+c+'-j-'+h32(name)).get().catch(()=>null);
  if(j&&j.exists&&j.data().dev!==DEV)return toast('「'+name+'」已經有人用了，換個名字（可以加姓氏）');
  code=c;me=name;
