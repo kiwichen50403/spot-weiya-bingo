@@ -288,14 +288,14 @@ function landing(){
    ${dbState==='none'?'<p class="warn">這支手機讀不到遊戲資料：要登入 Claude（免費帳號就可以）再重新整理。下面的模擬不用登入。</p>':dbState==='err'?'<p class="warn">連不上遊戲伺服器，請確認網路後重新整理。</p>':dbState==='wait'?'<p class="note">連線中…</p>':''}
    <label for="nmi"><b>你的名字</b></label><input id="nmi" maxlength="12" autocomplete="nickname" placeholder="例如：小明" value="${esc(st.name)}">
    <label for="cdi"><b>房號</b>（開房的人不用填）</label><input id="cdi" inputmode="numeric" maxlength="4" placeholder="4 位數字" value="${esc(st.code)}">
-   <button class="btn pri" id="jn" style="min-height:56px;font-size:20px">加入房間</button>
-   <button class="btn" id="mk">我來開房間</button>
+   <button class="btn pri" id="jn" style="min-height:56px;font-size:20px" ${dbState==='ok'?'':'disabled'}>${dbState==='wait'?'連線中…':'加入房間'}</button>
+   <button class="btn" id="mk" ${dbState==='ok'?'':'disabled'}>我來開房間</button>
    <p style="text-align:center;margin:6px 0 0"><a class="btn ghost" href="#" id="dm">先模擬一局看看</a></p>
   </div>`;
  const nm=()=>$('#nmi').value.trim();
  $('#nmi').oninput=e=>{st.name=e.target.value;save('wy-name',st.name.trim())};$('#cdi').oninput=e=>{st.code=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=st.code};
- $('#jn').onclick=()=>{unlock();if(!nm())return toast('先輸入名字');if(!/^\d{4}$/.test(st.code))return toast('輸入 4 位數房號');joinRoom(st.code,nm())};
- $('#mk').onclick=()=>{unlock();if(!nm())return toast('先輸入名字');createRoom(nm())};
+ $('#jn').onclick=()=>{unlock();if(!nm())return toast('先輸入名字');if(!/^\d{4}$/.test(st.code))return toast('輸入 4 位數房號');const bt=$('#jn');bt.disabled=true;bt.textContent='加入中…';joinRoom(st.code,nm()).finally(()=>{if($('#jn')){$('#jn').disabled=false;$('#jn').textContent='加入房間'}})};
+ $('#mk').onclick=()=>{unlock();if(!nm())return toast('先輸入名字');const bt=$('#mk');bt.disabled=true;bt.textContent='開房中…';createRoom(nm()).finally(()=>{if($('#mk')){$('#mk').disabled=false;$('#mk').textContent='我來開房間'}})};
  $('#dm').onclick=e=>{e.preventDefault();unlock();startDemo()}}
 
 function lobby(D){
