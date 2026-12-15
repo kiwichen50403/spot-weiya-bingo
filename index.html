@@ -169,7 +169,7 @@ const rid=()=>Math.random().toString(36).slice(2);
 const DEV=load('wy-dev','')||(()=>{const d=rid();save('wy-dev',d);return d})();
 
 /* Spot 2026 合作單位（房主在房間裡可以改） */
-const POOL=['中信兄弟','台鋼雄鷹','味全龍','富邦悍將','統一獅','PLG','勇士','台鋼獵鷹','洋基工程','領航猿','TPBL','國王','夢想家','戰神','攻城獅','海神','特攻','雲豹','TPVL','台鋼天鷹','可利工程師','雲豹飛將','臺中連莊','伊斯特','緯來','AXN','鏡新聞','東森新聞','運動部','TYC','AEPL','APCUG','Data Stadium','佛光盃','北科附工盃','SBL雪州','EASL','Live Mode TV'];
+const POOL=['中信兄弟','台鋼雄鷹','味全龍','富邦悍將','統一獅','PLG','勇士','台鋼獵鷹','洋基工程','領航猿','TPBL','國王','夢想家','戰神','攻城獅','海神','特攻','雲豹','TPVL','台鋼天鷹','可利工程師','雲豹飛將','臺中連莊','伊斯特','緯來','AXN','鏡新聞','東森新聞','運動部','TYC','AEPL','APCUG輔大','Data Stadium','佛光盃','北科附工盃','SBL雪州','EASL','Live Mode TV'];
 const DEMO_BOTS=['小明','小華','阿凱','佳佳','Amy','Ben','小芸','阿哲','Joyce','Rita'];
 
 
@@ -262,7 +262,7 @@ async function createRoom(name){
  if(!db)return toast('還沒連上遊戲伺服器，請稍等或重新整理');
  let c;for(let i=0;i<5;i++){c=String(1000+Math.floor(Math.random()*9000));const s=await db.doc('wyp/'+c+'-r').get().catch(()=>null);if(!s||!s.exists)break}
  code=c;me=name;
- const R={type:'r',seed:rid(),pool:load('wy-pool5',POOL),env:0,creator:name,round:1,names:null,fill:null,out:[],t:Date.now()};
+ const R={type:'r',seed:rid(),pool:load('wy-pool6',POOL),env:0,creator:name,round:1,names:null,fill:null,out:[],t:Date.now()};
  try{await db.doc('wyp/'+c+'-r').set({gid:c,...R});await db.doc('wyp/'+c+'-j-'+h32(name)).set({gid:c,type:'j',name,dev:DEV,t:Date.now()})}
  catch(e){code=null;return toast(NOPERM)}
  enter(c,name)}
@@ -330,7 +330,7 @@ function lobby(D){
  bindBar(D);
  document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>ask('把「'+b.dataset.out+'」移出房間？','移出',()=>put(K('r'),{...D.R,out:[...(D.R.out||[]),b.dataset.out]})));
  if(host){$('#ndi').onchange=e=>put(K('r'),{...D.R,need:+e.target.value});$('#evi').onchange=e=>{const v=Math.max(0,Math.min(60,Math.round(+e.target.value||0)));put(K('r'),{...D.R,env:v})};
-  $('#pli').onchange=e=>{st.pool=e.target.value;const pl=[...new Set(st.pool.split('\n').map(s=>s.trim()).filter(Boolean))];if(pl.length<24)return toast('至少要 24 個單位');save('wy-pool5',pl);put(K('r'),{...D.R,pool:pl})};
+  $('#pli').onchange=e=>{st.pool=e.target.value;const pl=[...new Set(st.pool.split('\n').map(s=>s.trim()).filter(Boolean))];if(pl.length<24)return toast('至少要 24 個單位');save('wy-pool6',pl);put(K('r'),{...D.R,pool:pl})};
   $('#go').onclick=()=>{unlock();put(K('r'),{...D.R,names:D.joined,env:D.R.env||D.joined.length,rollAt:Date.now()})}}}
 
 function rollView(D){
