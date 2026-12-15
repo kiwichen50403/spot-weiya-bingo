@@ -63,6 +63,11 @@ h2{font-size:24px;margin:0 0 10px;line-height:1.15}h3{margin:0 0 8px;font-size:1
 .cell{aspect-ratio:1;border-radius:11px;background:#fff;color:#2b1216;font-size:clamp(11px,3.3vw,15px);font-weight:900;display:grid;place-items:center;text-align:center;line-height:1.15;padding:3px;position:relative;overflow-wrap:anywhere}
 .cell.sm{font-size:clamp(10px,2.9vw,13px)}.cell.xs{font-size:clamp(9px,2.5vw,12px);overflow-wrap:normal;word-break:break-all}
 .cell.on{background:var(--gold);color:#3a1a00}
+button.cell{border:0;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cell.pick{outline:3px dashed #f6b81a;outline-offset:-6px;animation:pk 1.4s ease-in-out infinite}
+.cell.pick:active{transform:scale(.92);background:#ffe6a3}
+@keyframes pk{50%{outline-color:#c8102e}}
+@media(prefers-reduced-motion:reduce){.cell.pick{animation:none}}
 .cell.on::after{content:"";position:absolute;inset:9%;border:3px solid #3a1a0066;border-radius:50%}
 .cell.free{background:#ffe6a3;color:#8f0a20;font:800 clamp(13px,3.6vw,17px) Rubik,sans-serif}
 .cell.ln{box-shadow:inset 0 0 0 4px #3a1a00}
@@ -351,15 +356,15 @@ function strike(ok){if(!ok.length)return'';const seen=ui.drawn||(ui.drawn={}),ke
  return `<svg class="strike" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ls}</svg>`}
 function play(D){
  const inGame=D.names.includes(me),cd=inGame?D.card(me):null,cs=new Set(D.called),ok=cd?lineOf(cd,i=>cs.has(i)):[],inL=new Set(ok.flat());
- let cardH='';
- if(cd){let g='';cd.forEach((p,i)=>{g+=p<0?`<div class="cell free ${inL.has(i)?'ln':''}">Spot</div>`:`<div class="cell ${fit(D.pool[p])} ${cs.has(p)?'on':''} ${inL.has(i)?'ln':''}">${esc(D.pool[p])}</div>`});
+ const myTurn=!D.over&&D.turn===me;let cardH='';
+ if(cd){let g='';cd.forEach((p,i)=>{g+=p<0?`<div class="cell free ${inL.has(i)?'ln':''}">Spot</div>`:(myTurn&&!cs.has(p)?`<button class="cell pick ${fit(D.pool[p])}" data-call="${p}" aria-label="點 ${esc(D.pool[p])}">${esc(D.pool[p])}</button>`:`<div class="cell ${fit(D.pool[p])} ${cs.has(p)?'on':''} ${inL.has(i)?'ln':''}">${esc(D.pool[p])}</div>`)});
   cardH=`<div class="bcard"><div class="who"><b>${esc(me)}</b><span></span></div><div class="gw"><div class="grid">${g}</div>${strike(ok)}</div></div>`}
  const myW=D.won.findIndex(w=>w.n===me),mine=myW>=0?D.won[myW]:null,needPick=mine&&myW<D.E&&!mine.no;
  const wait=Math.floor((Date.now()-(D.lastT||Date.now()))/1000);
  let top=`<div class="order">${D.seq.map((n,i)=>`<span class="${n===D.turn?'cur':D.won.some(w=>w.n===n)?'done':''}">${i+1}. ${esc(n)} <small>${D.won.some(w=>w.n===n)?'完成':sum(D.rolled[n])+'點'}</small></span>`).join('')}</div>`;
  if(needPick)top+=`<div class="turn mine">你是第 ${myW+1} 個完成的！挑一個紅包號碼</div><div class="wall" style="margin:0 0 14px">${Array.from({length:D.E},(_,i)=>{const no=i+1,o=D.take[no];return o?`<div class="env open"><div><span class="no">${no}</span><span>${esc(o)}</span></div></div>`:`<button class="env pick" data-env="${no}" aria-label="${no} 號紅包"><span class="no">${no}</span></button>`}).join('')}</div>`;
  if(D.over)top+=`<div class="turn">全部的人都完成了，遊戲結束！</div>`;
- else if(D.turn===me){top+=`<div class="turn mine">輪到你！點一個單位<small>紅框是你卡上有的，排在前面</small></div><div class="choose">${D.pool.map((t,i)=>i).filter(i=>!cs.has(i)).sort((a,b)=>cd.includes(b)-cd.includes(a)).map(i=>`<button data-call="${i}" class="${cd.includes(i)?'oncard':''}">${esc(D.pool[i])}</button>`).join('')}</div>`}
+ else if(D.turn===me){top+=`<div class="turn mine">輪到你！直接點卡上一個白色的格子</div>`}
  else top+=`<div class="turn">輪到 ${esc(D.turn)} 點單位…<small id="wt">${wait>5?`已經 ${wait} 秒`:''}</small></div>`;
  if(D.called.length)top+=`<div class="feed">${D.called.slice(-3).reverse().map((x,j)=>{const k=D.called.length-1-j;return `<div><b>${esc(D.by[k])}</b> 點了 <b>${esc(D.pool[x])}</b></div>`}).join('')}</div>`;
  const need=cd?Math.min(...LINES.map(l=>l.filter(i=>cd[i]>=0&&!cs.has(cd[i])).length).filter(x=>x>0),99):null;
