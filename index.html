@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>尾牙賓果抽紅包</title>
-<meta name="claude:search" content="尾牙聚餐用的輪流點名賓果。一個人建立房間，大家輸入名字加入，同時擲骰子決定順序，拿到一張以合作單位為格子的賓果卡，照順序輪流點一個單位，大家手機同步；連成一線的人依先後挑一個號碼紅包。紅色和金色的過年風格，像賓果遊戲加上紅包牆。">
+<meta name="claude:search" content="尾牙聚餐用的輪流點名賓果。一個人建立房間，大家輸入名字加入，同時擲骰子決定順序，拿到一張以合作單位為格子的賓果卡，照順序輪流點一個單位，大家手機同步；先連滿三條線的人依先後挑一個號碼紅包。紅色和金色的過年風格，像賓果遊戲加上紅包牆。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -136,7 +136,7 @@ h2{font-size:24px;margin:0 0 10px;line-height:1.15}h3{margin:0 0 8px;font-size:1
 .plist span.me{border-color:var(--gold)}
 .plist button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;opacity:.6;padding:0 2px}
 </style></head><body>
-<header><div><h1>尾牙<i>賓果</i>抽紅包</h1><p>開房間、擲骰子、輪流點，連線就挑紅包</p></div><nav id="nav"></nav></header>
+<header><div><h1>尾牙<i>賓果</i>抽紅包</h1><p>開房間、擲骰子、輪流點，三條線就挑紅包</p></div><nav id="nav"></nav></header>
 <main id="app"><p class="note">載入中…</p></main>
 <div id="ov"></div>
 <canvas id="fx"></canvas>
@@ -195,7 +195,7 @@ function derive(){
  const joinedDocs=Object.values(docs).filter(d=>d.type==='j'&&!out.has(d.name)).sort((a,b)=>a.t-b.t);
  const joined=joinedDocs.map(d=>d.name);
  const names=R.names||joined,N=names.length,E=R.env||N;
- const seed=R.seed+'|'+rd,pool=R.pool||POOL;
+ const seed=R.seed+'|'+rd,pool=R.pool||POOL,NEED=R.need||3;
  const dice=n=>{const r=mul(h32(seed+'|dice|'+norm(n)));return[1+Math.floor(r()*6),1+Math.floor(r()*6)]};
  const rolled={};let rollT=0;
  if(R.names)for(const n of names){const d=docs[K('d-'+rd+'-'+h32(n))];if(d||R.fill){rolled[n]=dice(n);rollT=Math.max(rollT,d?d.t:R.fill)}}
@@ -208,14 +208,14 @@ function derive(){
  if(allR)for(let k=0;;k++){const c=docs[K('c-'+rd+'-'+k)];if(!c||!(c.idx>=0&&c.idx<pool.length)||used.has(c.idx))break;called.push(c.idx);by.push(c.by);used.add(c.idx)}
  const tie=shuf(names,mul(h32(seed+'|tie'))),cards=Object.fromEntries(names.map(n=>[n,card(n)]));
  const won=[],cs=new Set();
- called.forEach((x,d)=>{cs.add(x);for(const n of tie)if(!won.some(w=>w.n===n)&&lineOf(cards[n],i=>cs.has(i)).length)won.push({n,d:d+1})});
+ called.forEach((x,d)=>{cs.add(x);for(const n of tie)if(!won.some(w=>w.n===n)&&lineOf(cards[n],i=>cs.has(i)).length>=NEED)won.push({n,d:d+1})});
  const goal=Math.min(N,E),over=allR&&(won.length>=goal||called.length>=pool.length);
  const take={};won.forEach((w,r)=>{if(r>=E)return;const e=docs[K('e-'+rd+'-'+h32(w.n))];if(e&&e.no>=1&&e.no<=E&&!take[e.no]){take[e.no]=w.n;w.no=e.no}});
  const free=Array.from({length:E},(_,i)=>i+1).filter(x=>!take[x]),waitPick=won.filter((w,r)=>r<E&&!w.no);
  if(won.length>=goal&&free.length===1&&waitPick.length===1){waitPick[0].no=free[0];take[free[0]]=waitPick[0].n}
  const k=called.length,turn=allR&&!over?seq[k%N]:null;
  const lastT=k?(docs[K('c-'+rd+'-'+(k-1))]||{}).t:rollT;
- return{R,rd,joined,joinedDocs,names,N,E,pool,rolled,dice,phase,seq,card,called,by,won,over,take,turn,k,lastT,creator:R.creator}}
+ return{R,rd,joined,joinedDocs,names,N,E,pool,rolled,dice,phase,seq,card,called,by,won,over,take,turn,k,lastT,creator:R.creator,NEED}}
 
 /* ---- 音效、彩帶 ---- */
 let AC=null,sound=load('wy-snd',true);
@@ -277,12 +277,12 @@ function bindBar(D){$('#lv').onclick=()=>{if(demo)return leave();ask('確定離�
 
 function landing(){
  const st=ui.ld||(ui.ld={name:load('wy-name',''),code:(location.hash.match(/\d{4}/)||[''])[0]});
- $('#app').innerHTML=`<div class="wrap hero"><h2>連成一線，<br>就去挑紅包</h2>
+ $('#app').innerHTML=`<div class="wrap hero"><h2>連成三條線，<br>就去挑紅包</h2>
   <ol class="steps">
    <li>一個人開房間，其他人輸入房號和自己的名字加入。</li>
    <li>大家到齊後，所有人同時擲骰子，點數大的先點。</li>
    <li>照順序輪流，每人點一個合作單位，大家卡上有這個單位的格子都會變金色。</li>
-   <li>橫、直、斜連成一線，照連線的先後挑一個號碼紅包。全部的人都連線就結束。</li>
+   <li>橫、直、斜都算，先連滿三條線的人先挑一個號碼紅包。全部的人都完成就結束。</li>
   </ol></div>
   <div class="box join" style="margin-top:18px">
    ${dbState==='none'?'<p class="warn">這支手機讀不到遊戲資料：要登入 Claude（免費帳號就可以）再重新整理。下面的模擬不用登入。</p>':dbState==='err'?'<p class="warn">連不上遊戲伺服器，請確認網路後重新整理。</p>':dbState==='wait'?'<p class="note">連線中…</p>':''}
@@ -308,12 +308,13 @@ function lobby(D){
   ${!inRoom?'<p class="warn">你被移出這個房間了。</p>':''}
   ${host?`<div class="box sec"><h3>房主設定</h3>
     <label for="evi">紅包有幾包</label> <input id="evi" type="number" min="1" max="60" inputmode="numeric" style="width:90px" value="${D.R.env||''}" placeholder="${D.joined.length}"> <span class="note">不填就跟人數一樣。遊戲裡只有號碼，金額寫在實體紅包上。</span>
+    <p style="margin-top:12px"><label for="ndi">幾條線算完成</label> <select id="ndi">${[1,2,3].map(n=>`<option value="${n}" ${(D.R.need||3)===n?'selected':''}>${n} 條</option>`).join('')}</select></p>
     <details style="margin-top:12px"><summary>賓果格子：合作單位（${(D.R.pool||POOL).length} 個）</summary><textarea id="pli" rows="12" style="margin-top:8px">${esc(st.pool)}</textarea><p class="note">一行一個，至少 24 個。改完點別的地方就會存。</p></details>
     <p style="margin-top:16px"><button class="btn pri" id="go" style="min-height:58px;font-size:20px;padding:0 28px" ${D.joined.length>=2?'':'disabled'}>人到齊了，大家擲骰子！</button></p></div>`
   :`<p class="stat">等 ${esc(D.creator)} 宣布大家擲骰子…</p>`}</div>`;
  bindBar(D);
  document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>ask('把「'+b.dataset.out+'」移出房間？','移出',()=>put(K('r'),{...D.R,out:[...(D.R.out||[]),b.dataset.out]})));
- if(host){$('#evi').onchange=e=>{const v=Math.max(0,Math.min(60,Math.round(+e.target.value||0)));put(K('r'),{...D.R,env:v})};
+ if(host){$('#ndi').onchange=e=>put(K('r'),{...D.R,need:+e.target.value});$('#evi').onchange=e=>{const v=Math.max(0,Math.min(60,Math.round(+e.target.value||0)));put(K('r'),{...D.R,env:v})};
   $('#pli').onchange=e=>{st.pool=e.target.value;const pl=[...new Set(st.pool.split('\n').map(s=>s.trim()).filter(Boolean))];if(pl.length<24)return toast('至少要 24 個單位');save('wy-pool4',pl);put(K('r'),{...D.R,pool:pl})};
   $('#go').onclick=()=>{unlock();put(K('r'),{...D.R,names:D.joined,env:D.R.env||D.joined.length,rollAt:Date.now()})}}}
 
@@ -340,15 +341,15 @@ function play(D){
  const myW=D.won.findIndex(w=>w.n===me),mine=myW>=0?D.won[myW]:null,needPick=mine&&myW<D.E&&!mine.no;
  const wait=Math.floor((Date.now()-(D.lastT||Date.now()))/1000);
  let top=`<div class="order">${D.seq.map((n,i)=>`<span class="${n===D.turn?'cur':''}">${i+1}. ${esc(n)} <small>${sum(D.rolled[n])}點</small></span>`).join('')}</div>`;
- if(needPick)top+=`<div class="turn mine">你是第 ${myW+1} 個連線的！挑一個紅包號碼</div><div class="wall" style="margin:0 0 14px">${Array.from({length:D.E},(_,i)=>{const no=i+1,o=D.take[no];return o?`<div class="env open"><div><span class="no">${no}</span><span>${esc(o)}</span></div></div>`:`<button class="env pick" data-env="${no}" aria-label="${no} 號紅包"><span class="no">${no}</span></button>`}).join('')}</div>`;
- if(D.over)top+=`<div class="turn">全部連線完畢，遊戲結束！</div>`;
+ if(needPick)top+=`<div class="turn mine">你是第 ${myW+1} 個完成的！挑一個紅包號碼</div><div class="wall" style="margin:0 0 14px">${Array.from({length:D.E},(_,i)=>{const no=i+1,o=D.take[no];return o?`<div class="env open"><div><span class="no">${no}</span><span>${esc(o)}</span></div></div>`:`<button class="env pick" data-env="${no}" aria-label="${no} 號紅包"><span class="no">${no}</span></button>`}).join('')}</div>`;
+ if(D.over)top+=`<div class="turn">全部的人都完成了，遊戲結束！</div>`;
  else if(D.turn===me){top+=`<div class="turn mine">輪到你！點一個單位<small>紅框是你卡上有的，排在前面</small></div><div class="choose">${D.pool.map((t,i)=>i).filter(i=>!cs.has(i)).sort((a,b)=>cd.includes(b)-cd.includes(a)).map(i=>`<button data-call="${i}" class="${cd.includes(i)?'oncard':''}">${esc(D.pool[i])}</button>`).join('')}</div>`}
  else top+=`<div class="turn">輪到 ${esc(D.turn)} 點單位…<small id="wt">${wait>5?`已經 ${wait} 秒`:''}</small>${wait>=HELP?`<button class="btn" id="help" style="margin-left:auto">幫他隨機點一個</button>`:''}</div>`;
  if(D.called.length)top+=`<div class="feed">${D.called.slice(-3).reverse().map((x,j)=>{const k=D.called.length-1-j;return `<div><b>${esc(D.by[k])}</b> 點了 <b>${esc(D.pool[x])}</b></div>`}).join('')}</div>`;
- const need=cd?Math.min(...LINES.map(l=>l.filter(i=>cd[i]>=0&&!cs.has(cd[i])).length)):null;
+ const need=cd?Math.min(...LINES.map(l=>l.filter(i=>cd[i]>=0&&!cs.has(cd[i])).length).filter(x=>x>0),99):null;
  $('#app').innerHTML=`<div class="wrap">${bar(D)}${top}${cardH}
-  ${!inGame?'<p class="warn">你不在這一局名單裡，可以在旁邊看。</p>':mine?`<div class="mine">你是第 ${myW+1} 個連線${mine.no?`，紅包是 ${mine.no} 號`:''}</div>`:`<p class="stat">${need===1?'差 1 格就連線！':`最快還差 ${need} 格連線`}</p>`}
-  <div class="box sec"><div class="row"><h3 style="margin:0">連線名次</h3><span class="note" style="margin:0">${D.won.length} / ${D.N} 人</span></div>
+  ${!inGame?'<p class="warn">你不在這一局名單裡，可以在旁邊看。</p>':mine?`<div class="mine">你是第 ${myW+1} 個完成${mine.no?`，紅包是 ${mine.no} 號`:''}</div>`:`<p class="stat">${ok.length?`已連 ${ok.length} / ${D.NEED} 條線・`:''}${need===1?'下一條差 1 格！':`下一條最快差 ${need} 格`}</p>`}
+  <div class="box sec"><div class="row"><h3 style="margin:0">完成名次</h3><span class="note" style="margin:0">${D.won.length} / ${D.N} 人</span></div>
    ${D.won.length?`<table class="res"><thead><tr><th>名次</th><th>名字</th><th>紅包</th></tr></thead><tbody>${D.won.map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.n)}</td><td>${w.no?w.no+' 號':i<D.E?'挑選中':'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">還沒有人連線。</p>'}</div>
  </div>`;
  bindBar(D);
@@ -368,7 +369,7 @@ function events(D,cd){
  if(queue.length>2)queue=queue.slice(-1);
  showNext()}
 function showNext(){if(showing||!queue.length)return;showing=true;const w=queue.shift(),isMe=w.n===me;
- $('#ov').innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mdlb"><p style="margin:0;font-weight:700">第 ${w.r} 個連線</p><h2 id="mt" style="font-size:30px">${esc(w.n)}</h2><p style="margin:0;font-size:20px;font-weight:900">${isMe?'恭喜你！快去挑紅包號碼':'賓果！'}</p><button class="btn pri" id="ok">好</button></div></div>`;
+ $('#ov').innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mdlb"><p style="margin:0;font-weight:700">第 ${w.r} 個完成 ${derive().NEED} 條線</p><h2 id="mt" style="font-size:30px">${esc(w.n)}</h2><p style="margin:0;font-size:20px;font-weight:900">${isMe?'恭喜你！快去挑紅包號碼':'賓果！'}</p><button class="btn pri" id="ok">好</button></div></div>`;
  sfx('win');if(isMe)confetti();$('#ok').onclick=closeM;setTimeout(()=>{if($('#ok'))closeM()},isMe?6000:3500)}
 function closeM(){$('#ov').innerHTML='';showing=false;showNext()}
 
