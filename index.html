@@ -156,7 +156,6 @@ const DEV=load('wy-dev','')||(()=>{const d=rid();save('wy-dev',d);return d})();
 
 /* Spot 2026 合作單位（房主在房間裡可以改） */
 const POOL=['中信兄弟','台鋼雄鷹','味全龍','富邦悍將','統一獅','PLG','勇士','台鋼獵鷹','洋基工程','領航猿','TPBL','國王','夢想家','戰神','攻城獅','海神','特攻','雲豹','TPVL','台鋼天鷹','可利工程師','雲豹飛將','臺中連莊','伊斯特','緯來','AXN','鏡新聞','東森新聞','運動部','TYC','AEPL','APCUG','Data Stadium','佛光盃','北科附工盃'];
-const HELP=30;/* 輪到的人超過幾秒沒點，其他人可以幫他隨機點 */
 const DEMO_BOTS=['小明','小華','阿凱','佳佳','Amy','Ben','小芸','阿哲','Joyce','Rita'];
 
 
@@ -344,7 +343,7 @@ function play(D){
  if(needPick)top+=`<div class="turn mine">你是第 ${myW+1} 個完成的！挑一個紅包號碼</div><div class="wall" style="margin:0 0 14px">${Array.from({length:D.E},(_,i)=>{const no=i+1,o=D.take[no];return o?`<div class="env open"><div><span class="no">${no}</span><span>${esc(o)}</span></div></div>`:`<button class="env pick" data-env="${no}" aria-label="${no} 號紅包"><span class="no">${no}</span></button>`}).join('')}</div>`;
  if(D.over)top+=`<div class="turn">全部的人都完成了，遊戲結束！</div>`;
  else if(D.turn===me){top+=`<div class="turn mine">輪到你！點一個單位<small>紅框是你卡上有的，排在前面</small></div><div class="choose">${D.pool.map((t,i)=>i).filter(i=>!cs.has(i)).sort((a,b)=>cd.includes(b)-cd.includes(a)).map(i=>`<button data-call="${i}" class="${cd.includes(i)?'oncard':''}">${esc(D.pool[i])}</button>`).join('')}</div>`}
- else top+=`<div class="turn">輪到 ${esc(D.turn)} 點單位…<small id="wt">${wait>5?`已經 ${wait} 秒`:''}</small>${wait>=HELP?`<button class="btn" id="help" style="margin-left:auto">幫他隨機點一個</button>`:''}</div>`;
+ else top+=`<div class="turn">輪到 ${esc(D.turn)} 點單位…<small id="wt">${wait>5?`已經 ${wait} 秒`:''}</small></div>`;
  if(D.called.length)top+=`<div class="feed">${D.called.slice(-3).reverse().map((x,j)=>{const k=D.called.length-1-j;return `<div><b>${esc(D.by[k])}</b> 點了 <b>${esc(D.pool[x])}</b></div>`}).join('')}</div>`;
  const need=cd?Math.min(...LINES.map(l=>l.filter(i=>cd[i]>=0&&!cs.has(cd[i])).length).filter(x=>x>0),99):null;
  $('#app').innerHTML=`<div class="wrap">${bar(D)}${top}${cardH}
@@ -356,7 +355,6 @@ function play(D){
  const rd=D.rd;
  document.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{unlock();const E=derive();if(E.turn!==me)return;put(K('c-'+rd+'-'+E.k),{type:'c',k:E.k,idx:+b.dataset.call,by:me,t:Date.now()})});
  document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{unlock();put(K('e-'+rd+'-'+h32(me)),{type:'e',name:me,no:+b.dataset.env,t:Date.now()})});
- if($('#help'))$('#help').onclick=()=>{const E=derive();if(!E.turn||E.turn===me)return;const left=E.pool.map((_,i)=>i).filter(i=>!E.called.includes(i));put(K('c-'+rd+'-'+E.k),{type:'c',k:E.k,idx:left[Math.floor(Math.random()*left.length)],by:E.turn,helper:me,t:Date.now()})};
  events(D,cd)}
 
 let wasTurn=false;
@@ -391,7 +389,7 @@ function got(qs){if(demo||!qs||!qs.docs)return;const nd={};for(const d of qs.doc
  const s=JSON.stringify(nd);if(s===sig)return;sig=s;docs=nd;render()}
 function sub(){if(demo||!db||!code)return;if(unsub)try{unsub()}catch(e){}sig='';unsub=q().onSnapshot(got,()=>{})}
 setInterval(()=>{if(demo||!db||!code||busy||document.visibilityState!=='visible')return;busy=true;q().get().then(got).catch(()=>{}).finally(()=>{busy=false})},2000);
-setInterval(()=>{if(!code||ui.rolling)return;const D=derive();if(!D||D.phase!=='game'||D.over||D.turn===me)return;const w=Math.floor((Date.now()-(D.lastT||Date.now()))/1000),el=$('#wt');if(el)el.textContent=w>5?`已經 ${w} 秒`:'';if(w>=HELP&&!$('#help'))render()},1000);
+setInterval(()=>{if(!code||ui.rolling)return;const D=derive();if(!D||D.phase!=='game'||D.over||D.turn===me)return;const w=Math.floor((Date.now()-(D.lastT||Date.now()))/1000),el=$('#wt');if(el)el.textContent=w>5?`已經 ${w} 秒`:'';},1000);
 document.addEventListener('pointerdown',unlock,{once:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ok'))closeM()});
 window.__t={derive:()=>derive(),docs:()=>docs};
