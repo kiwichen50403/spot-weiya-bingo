@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尾牙賓果抽紅包</title>
+<meta name="claude:search" content="尾牙聚餐用的輪流點名賓果。一個人建立房間，大家輸入名字加入，同時擲骰子決定順序，拿到一張以合作單位為格子的賓果卡，照順序輪流點一個單位，大家手機同步；連成一線的人依先後挑一個號碼紅包。紅色和金色的過年風格，像賓果遊戲加上紅包牆。">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170b0d);--ink:light-dark(#2b1216,#fbeee6);--mute:light-dark(#7d5a5f,#c9a9a4);--card:light-dark(#fff7f2,#26141a);--line:light-dark(#f0d6cc,#3d222a);--red:#c8102e;--redd:#8f0a20;--gold:#f6b81a;--goldd:#a87400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:16px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap;background-image:radial-gradient(circle at 92% 30%,#e8233f 0 110px,transparent 111px),radial-gradient(circle at 78% 130%,#a50d26 0 150px,transparent 151px)}
+header h1{margin:0;font-size:clamp(26px,4vw,40px);line-height:1.05;font-weight:900}
+header h1 i{font-style:normal;color:var(--gold)}
+header p{margin:2px 0 0;opacity:.9;font-size:14px}
+header nav{margin-left:auto;display:flex;gap:8px}
+main{max-width:1100px;margin:0 auto;padding:18px max(4vw,16px) 60px}
+button,input,textarea,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:#3a1a00}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent;border-color:#ffffff88;color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input,textarea,select{font-size:16px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);width:100%}
+.box{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+h2{font-size:24px;margin:0 0 10px;line-height:1.15}h3{margin:0 0 8px;font-size:18px}
+.note{color:var(--mute);font-size:14px;margin:6px 0 0}
+.warn{color:var(--red);font-weight:700;font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wrap{max-width:480px;margin:0 auto}
+.hero{text-align:center;padding:10px 0 4px}
+.hero h2{font-size:clamp(28px,6vw,44px);font-weight:900;line-height:1.1}
+.steps{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:10px;counter-reset:s;text-align:left}
+.steps li{display:flex;gap:12px;align-items:flex-start;counter-increment:s}
+.steps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#3a1a00;font:800 15px/28px Rubik,sans-serif;text-align:center}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:12px}
+.names .btn{min-height:56px;font-size:18px;border-radius:16px}
+.now{display:flex;align-items:center;gap:14px;background:var(--red);color:#fff;border-radius:22px;padding:14px 16px;margin-bottom:12px}
+.ball{flex:none;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 16%,#ffe6a3 45%,var(--gold) 78%,var(--goldd));color:#3a1a00;display:grid;place-items:center;text-align:center;padding:8px;font-weight:900;font-size:17px;line-height:1.15;box-shadow:0 8px 20px #0004;overflow-wrap:anywhere}
+.ball.roll{animation:roll .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes roll{0%{transform:rotate(-200deg) scale(.6)}100%{transform:none}}
+.now .t{display:grid;gap:2px;flex:1}
+.now .t small{opacity:.85;font-size:13px}
+.now .t b{font-size:22px;line-height:1.2}
+.bar{height:8px;border-radius:9px;background:#ffffff33;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--gold);width:0}
+.prev{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.prev span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.bcard{background:var(--red);border-radius:24px;padding:12px;box-shadow:0 14px 40px #c8102e33}
+.bcard .who{color:#fff;display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px;gap:8px}
+.bcard .who b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcard .who a{color:#fff;font-size:14px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.cell{aspect-ratio:1;border-radius:11px;background:#fff;color:#2b1216;font-size:clamp(11px,3.3vw,15px);font-weight:900;display:grid;place-items:center;text-align:center;line-height:1.15;padding:3px;position:relative;overflow-wrap:anywhere}
+.cell.sm{font-size:clamp(10px,2.9vw,13px)}.cell.xs{font-size:clamp(9px,2.5vw,12px);overflow-wrap:normal;word-break:break-all}
+.cell.on{background:var(--gold);color:#3a1a00}
+.cell.on::after{content:"";position:absolute;inset:9%;border:3px solid #3a1a0066;border-radius:50%}
+.cell.free{background:#ffe6a3;color:#8f0a20;font:800 clamp(13px,3.6vw,17px) Rubik,sans-serif}
+.cell.ln{box-shadow:inset 0 0 0 4px #3a1a00}
+.cell.hit{animation:hit .8s ease-out}
+@keyframes hit{0%{transform:scale(1.25)}100%{transform:none}}
+.stat{text-align:center;margin:12px 0 0;font-weight:900;font-size:18px}
+.mine{margin-top:12px;text-align:center;background:var(--gold);color:#3a1a00;border-radius:18px;padding:14px;font-weight:900;font-size:22px}
+.sec{margin-top:18px}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin-top:10px}
+.env{position:relative;aspect-ratio:3/4;border-radius:12px;background:linear-gradient(#d4142f,#a50d26);color:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 5px 14px #8f0a2033}
+.env::before{content:"";position:absolute;left:-10%;right:-10%;top:-38%;height:70%;border-radius:0 0 50% 50%;background:#e8233f}
+.env .seal{position:relative;width:38px;height:38px;border-radius:50%;background:var(--gold);color:#8f0a20;display:grid;place-items:center;font:800 12px Rubik,sans-serif;margin-top:6px}
+.env.open{background:var(--card);color:var(--ink);border:2px solid var(--gold);box-shadow:none}
+.env.open::before{display:none}
+.env.open div{position:relative;text-align:center;line-height:1.2;padding:2px}
+.env.open b{display:block;font:800 clamp(14px,3.6vw,17px) Rubik,sans-serif;color:var(--red);white-space:nowrap}
+.env.open span{font-size:13px;font-weight:700}
+.res{width:100%;border-collapse:collapse;margin-top:8px}
+.res td,.res th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.res td:last-child,.res th:last-child{text-align:right;font-family:Rubik,sans-serif;font-weight:800}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.prz{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,80px) auto;gap:8px;align-items:center;margin-top:8px}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:2px dashed var(--gold);border-radius:16px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.mdl{position:fixed;inset:0;z-index:40;background:#1a0508cc;display:grid;place-items:center;padding:16px;overflow:auto}
+.mdlb{background:var(--bg);border-radius:24px;padding:22px;max-width:420px;width:100%;display:grid;gap:10px;text-align:center;border:3px solid var(--gold);animation:pop .4s ease-out}
+@keyframes pop{0%{transform:scale(.7);opacity:0}100%{transform:none;opacity:1}}
+.mdlb h2{margin:0}
+[hidden]{display:none!important}
+.reveal{font:800 clamp(40px,12vw,64px) Rubik,sans-serif;color:var(--red);line-height:1;white-space:nowrap}
+.envbig{width:120px;height:160px;margin:0 auto;border-radius:16px;background:linear-gradient(#d4142f,#a50d26);position:relative;overflow:hidden;display:grid;place-items:center}
+.envbig::before{content:"";position:absolute;left:-10%;right:-10%;top:-38%;height:70%;border-radius:0 0 50% 50%;background:#e8233f}
+.envbig span{position:relative;width:52px;height:52px;border-radius:50%;background:var(--gold);color:#8f0a20;display:grid;place-items:center;font:800 15px Rubik,sans-serif;margin-top:10px}
+.envbig.shake{animation:shk .5s ease-in-out 3}
+@keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media(max-width:760px){.setup{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.ball.roll,.cell.hit,.mdlb,.envbig.shake{animation:none}}
+
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin-top:12px}
+.slot{min-height:84px;border-radius:16px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;text-align:center;padding:6px;cursor:pointer;line-height:1.2}
+.slot b{font:800 28px Rubik,sans-serif;color:var(--red);display:block}
+.slot span{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.slot.me{background:var(--gold);border-color:var(--gold);color:#3a1a00}.slot.me b{color:#8f0a20}
+.slot.taken{cursor:default;opacity:.75}
+.slot:disabled{cursor:default}
+.turn{border-radius:18px;padding:12px 16px;margin-bottom:12px;background:var(--card);border:2px solid var(--line);font-weight:900;font-size:18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.turn.mine{background:var(--gold);border-color:var(--gold);color:#3a1a00}
+.turn small{font-weight:700;font-size:13px;opacity:.8}
+.choose{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin:0 0 14px}
+.choose button{min-height:52px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-weight:800;font-size:14px;line-height:1.2;padding:4px;cursor:pointer}
+.choose button.oncard{border-color:var(--red);background:light-dark(#fff0f2,#3a1a20)}
+.choose button.oncard::after{content:"・我的卡上有";display:block;font-size:11px;color:var(--red);font-weight:700}
+.feed{display:grid;gap:4px;margin:0 0 12px;font-size:14px}
+.feed div{background:var(--card);border-radius:10px;padding:6px 10px}
+.order{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.order span{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;background:var(--card);border:1px solid var(--line)}
+.order span.cur{background:var(--red);color:#fff;border-color:var(--red)}
+.env{border:0;font:inherit}
+.env.pick{cursor:pointer;animation:wig 1.6s ease-in-out infinite}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+.env .no{position:relative;font:800 22px Rubik,sans-serif;color:var(--gold);margin-top:6px}
+.env.open .no{color:var(--red)}
+@media(prefers-reduced-motion:reduce){.env.pick{animation:none}}
+
+.die{width:58px;height:58px;border-radius:13px;background:#fff;display:inline-grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:8px;box-shadow:0 3px 0 #d9c7a0,0 6px 14px rgba(0,0,0,.25);vertical-align:middle}
+.die i{width:11px;height:11px;border-radius:50%;background:#2b1216;place-self:center}.die b{display:block}
+.die.sm{width:30px;height:30px;border-radius:7px;padding:4px;box-shadow:0 2px 0 #d9c7a0}.die.sm i{width:5px;height:5px}
+.die.big{width:92px;height:92px;border-radius:20px;padding:13px}.die.big i{width:16px;height:16px}
+.dice{display:flex;gap:14px;justify-content:center;margin:12px 0}
+.rolls{display:grid;gap:6px;margin-top:12px}
+.rolls div{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:6px 12px;font-weight:700}
+.rolls div .sum{margin-left:auto;font:800 20px Rubik,sans-serif}
+.rolls div.me{outline:2px solid var(--gold)}
+.code{font:800 44px Rubik,sans-serif;letter-spacing:.12em;color:var(--gold);text-align:center;margin:4px 0}
+.join{display:grid;gap:10px;max-width:420px;margin:0 auto}
+.join input{min-height:52px;font-size:20px;text-align:center;border-radius:14px}
+.plist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.plist span{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;display:inline-flex;gap:6px;align-items:center}
+.plist span.me{border-color:var(--gold)}
+.plist button{border:0;background:none;color:inherit;cursor:pointer;font-size:14px;opacity:.6;padding:0 2px}
+</style></head><body>
+<header><div><h1>尾牙<i>賓果</i>抽紅包</h1><p>開房間、擲骰子、輪流點，連線就挑紅包</p></div><nav id="nav"></nav></header>
+<main id="app"><p class="note">載入中…</p></main>
+<div id="ov"></div>
+<canvas id="fx"></canvas>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').replace(/\s+/g,'').toLowerCase();
+const h32=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const mul=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuf=(arr,r)=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const fit=t=>{const w=[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?2:1),0),lw=Math.max(...t.split(' ').map(x=>x.length));return lw>=10?'xs':w>=9?'sm':''};
+const rid=()=>Math.random().toString(36).slice(2);
+const DEV=load('wy-dev','')||(()=>{const d=rid();save('wy-dev',d);return d})();
+
+/* Spot 2026 合作單位（房主在房間裡可以改） */
+const POOL=['中信兄弟','台鋼雄鷹','味全龍','富邦悍將','統一獅','PLG','勇士','台鋼獵鷹','洋基工程','領航猿','TPBL','國王','夢想家','戰神','攻城獅','海神','特攻','雲豹','TPVL','台鋼天鷹','可利工程師','雲豹飛將','臺中連莊','伊斯特','緯來','AXN','鏡新聞','東森新聞','運動部','TYC','AEPL','APCUG','Data Stadium','佛光盃','北科附工盃'];
+const HELP=30;/* 輪到的人超過幾秒沒點，其他人可以幫他隨機點 */
+const DEMO_BOTS=['小明','小華','阿凱','佳佳','Amy','Ben','小芸','阿哲','Joyce','Rita'];
+
+
+/* ---- 即時同步：在 Claude 裡用內建資料庫；放在一般網站（GitHub Pages）時用公開的 MQTT 伺服器，不用登入 ---- */
+const INCLAUDE=!!(window.claude&&window.claude.use);
+const MQ={urls:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],base:'spotweiya2026k7'};
+const NOPERM=INCLAUDE?'沒有權限寫入：請 Kiwi 把你加進這個網頁的分享名單（可以編輯）':'送不出去：請確認網路後再試一次';
+function mqttDB(){return new Promise((res,rej)=>{
+ const go=()=>{let i=0;const tryUrl=()=>{if(i>=MQ.urls.length)return rej(new Error('no broker'));const url=MQ.urls[i++];
+  const cli=mqtt.connect(url,{clientId:'w'+rid(),reconnectPeriod:2000,connectTimeout:8000,keepalive:30});let ok=false;
+  const to=setTimeout(()=>{if(!ok){cli.end(true);tryUrl()}},9000);
+  cli.on('connect',()=>{if(ok)return;ok=true;clearTimeout(to);res(make(cli))})};tryUrl()};
+ if(window.mqtt)return go();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js';sc.onload=go;sc.onerror=rej;document.head.append(sc)});
+ function make(cli){const cache={},subs={},L={};const roomOf=id=>id.split('-')[0],top=id=>MQ.base+'/'+roomOf(id)+'/'+id;
+  const fire=r=>(L[r]||[]).forEach(f=>f());
+  cli.on('message',(t,m)=>{const id=t.split('/').pop();let v=null;try{v=m.length?JSON.parse(m.toString()):null}catch(e){}if(v)cache[id]=v;else delete cache[id];fire(roomOf(id))});
+  const ensure=r=>subs[r]||(subs[r]=new Promise(ok=>cli.subscribe(MQ.base+'/'+r+'/#',{qos:1},()=>setTimeout(ok,1500))));
+  const snap=r=>({docs:Object.keys(cache).filter(k=>roomOf(k)===r).map(k=>({id:k,data:()=>cache[k]}))});
+  return{doc:p=>{const id=p.split('/').pop(),r=roomOf(id);return{
+    set:d=>new Promise((ok,no)=>{cache[id]=d;fire(r);cli.publish(top(id),JSON.stringify(d),{qos:1,retain:true},e=>e?no(e):ok())}),
+    get:async()=>{await ensure(r);return{exists:!!cache[id],data:()=>cache[id]}}}},
+   collection:()=>({where:(f,op,v)=>({get:async()=>{await ensure(v);return snap(v)},
+    onSnapshot:cb=>{ensure(v);let tm;const fn=()=>{clearTimeout(tm);tm=setTimeout(()=>cb(snap(v)),60)};(L[v]=L[v]||[]).push(fn);fn();return()=>{L[v]=L[v].filter(x=>x!==fn)}}})})}}}
+
+/* ---- 資料都在 wyp/ 底下，用房號分開。每份資料的 id 以房號開頭：
+   房間 r、加入 j-名字、擲骰 d-回合-名字、點單位 c-回合-第幾個、挑紅包 e-回合-名字 ---- */
+let db=null,dbState='wait',code=null,me='',docs={},ui={},seenWin=null,seenCalls=-1,queue=[],showing=false,demo=null,lastRound=null;
+const K=x=>code+'-'+x;
+const LINES=[...[0,1,2,3,4].map(r=>[0,1,2,3,4].map(c=>r*5+c)),...[0,1,2,3,4].map(c=>[0,1,2,3,4].map(r=>r*5+c)),[0,6,12,18,24],[4,8,12,16,20]];
+const lineOf=(cd,has)=>LINES.filter(l=>l.every(i=>cd[i]<0||has(cd[i])));
+const sum=d=>d[0]+d[1];
+
+function derive(){
+ const R=docs[K('r')];if(!R)return null;
+ const rd=R.round||1,out=new Set(R.out||[]);
+ const joinedDocs=Object.values(docs).filter(d=>d.type==='j'&&!out.has(d.name)).sort((a,b)=>a.t-b.t);
+ const joined=joinedDocs.map(d=>d.name);
+ const names=R.names||joined,N=names.length,E=R.env||N;
+ const seed=R.seed+'|'+rd,pool=R.pool||POOL;
+ const dice=n=>{const r=mul(h32(seed+'|dice|'+norm(n)));return[1+Math.floor(r()*6),1+Math.floor(r()*6)]};
+ const rolled={};let rollT=0;
+ if(R.names)for(const n of names){const d=docs[K('d-'+rd+'-'+h32(n))];if(d||R.fill){rolled[n]=dice(n);rollT=Math.max(rollT,d?d.t:R.fill)}}
+ const allR=!!R.names&&N>0&&names.every(n=>rolled[n]);
+ const phase=!R.names?'lobby':allR?'game':'roll';
+ const tb=n=>h32(seed+'|tb|'+norm(n));
+ const seq=allR?[...names].sort((a,b)=>sum(rolled[b])-sum(rolled[a])||tb(b)-tb(a)):[];
+ const card=n=>{const p=shuf(pool.map((_,i)=>i),mul(h32(seed+'|card|'+norm(n)))).slice(0,24);p.splice(12,0,-1);return p};
+ const called=[],by=[],used=new Set();
+ if(allR)for(let k=0;;k++){const c=docs[K('c-'+rd+'-'+k)];if(!c||!(c.idx>=0&&c.idx<pool.length)||used.has(c.idx))break;called.push(c.idx);by.push(c.by);used.add(c.idx)}
+ const tie=shuf(names,mul(h32(seed+'|tie'))),cards=Object.fromEntries(names.map(n=>[n,card(n)]));
+ const won=[],cs=new Set();
+ called.forEach((x,d)=>{cs.add(x);for(const n of tie)if(!won.some(w=>w.n===n)&&lineOf(cards[n],i=>cs.has(i)).length)won.push({n,d:d+1})});
+ const goal=Math.min(N,E),over=allR&&(won.length>=goal||called.length>=pool.length);
+ const take={};won.forEach((w,r)=>{if(r>=E)return;const e=docs[K('e-'+rd+'-'+h32(w.n))];if(e&&e.no>=1&&e.no<=E&&!take[e.no]){take[e.no]=w.n;w.no=e.no}});
+ const free=Array.from({length:E},(_,i)=>i+1).filter(x=>!take[x]),waitPick=won.filter((w,r)=>r<E&&!w.no);
+ if(won.length>=goal&&free.length===1&&waitPick.length===1){waitPick[0].no=free[0];take[free[0]]=waitPick[0].n}
+ const k=called.length,turn=allR&&!over?seq[k%N]:null;
+ const lastT=k?(docs[K('c-'+rd+'-'+(k-1))]||{}).t:rollT;
+ return{R,rd,joined,joinedDocs,names,N,E,pool,rolled,dice,phase,seq,card,called,by,won,over,take,turn,k,lastT,creator:R.creator}}
+
+/* ---- 音效、彩帶 ---- */
+let AC=null,sound=load('wy-snd',true);
+function unlock(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function tone(f,t,d,v=.14,type='triangle'){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function sfx(k){if(!AC||!sound)return;try{const t=AC.currentTime;
+ if(k==='draw'){tone(880,t,.15,.1);tone(1318,t+.1,.35,.12)}
+ if(k==='hit'){[523,659,784,1046].forEach((f,i)=>tone(f,t+i*.07,.3,.13))}
+ if(k==='turn'){tone(659,t,.2,.14);tone(988,t+.15,.4,.14)}
+ if(k==='tick'){tone(300+Math.random()*300,t,.05,.06,'square')}
+ if(k==='win'){[784,988,1175,1568,1976].forEach((f,i)=>tone(f,t+i*.08,.6,.14,'sine'));tone(392,t,.8,.15)}}catch(e){}}
+function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const cv=$('#fx'),x=cv.getContext('2d');cv.width=innerWidth;cv.height=innerHeight;
+ const C=['#f6b81a','#c8102e','#fff','#ffe6a3','#e8233f'];const ps=Array.from({length:150},()=>({x:innerWidth/2,y:innerHeight*.4,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,s:6+Math.random()*7,c:C[Math.floor(Math.random()*5)],r:Math.random()*6}));
+ let f=0;const step=()=>{x.clearRect(0,0,cv.width,cv.height);for(const p of ps){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}if(++f<140)requestAnimationFrame(step);else x.clearRect(0,0,cv.width,cv.height)};step()}
+function toast(t){const el=document.createElement('div');el.textContent=t;el.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2b1216;color:#fff;padding:10px 16px;border-radius:12px;z-index:60;font-weight:700;max-width:90vw;text-align:center';document.body.append(el);setTimeout(()=>el.remove(),4000)}
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const die=(v,c='')=>`<span class="die ${c}" role="img" aria-label="${v} 點">${Array.from({length:9},(_,i)=>PIPS[v].includes(i)?'<i></i>':'<b></b>').join('')}</span>`;
+
+/* ---- 寫入（模擬時只寫在這支手機） ---- */
+function put(id,d){d={gid:code,...d};docs[id]=d;
+ if(demo){demo.docs[id]=d;return render()}
+ if(!db)return toast('還沒連上遊戲伺服器，請稍等或重新整理');render();
+ db.doc('wyp/'+id).set(d).catch(()=>{delete docs[id];render();toast(NOPERM)})}
+
+/* ---- 進出房間 ---- */
+function enter(c,name){code=c;me=name;save('wy-room',{code:c,name});seenWin=null;seenCalls=-1;queue=[];lastRound=null;docs={};sub();render()}
+function leave(){$('#ov').innerHTML='';showing=false;queue=[];if(unsub)try{unsub()}catch(e){}unsub=null;code=null;me='';docs={};demo=null;save('wy-room',null);if(location.hash)history.replaceState(null,'',location.pathname+location.search);render()}
+async function createRoom(name){
+ if(!db)return toast('還沒連上遊戲伺服器，請稍等或重新整理');
+ let c;for(let i=0;i<5;i++){c=String(1000+Math.floor(Math.random()*9000));const s=await db.doc('wyp/'+c+'-r').get().catch(()=>null);if(!s||!s.exists)break}
+ code=c;me=name;
+ const R={type:'r',seed:rid(),pool:load('wy-pool4',POOL),env:0,creator:name,round:1,names:null,fill:null,out:[],t:Date.now()};
+ try{await db.doc('wyp/'+c+'-r').set({gid:c,...R});await db.doc('wyp/'+c+'-j-'+h32(name)).set({gid:c,type:'j',name,dev:DEV,t:Date.now()})}
+ catch(e){code=null;return toast(NOPERM)}
+ enter(c,name)}
+async function joinRoom(c,name){
+ if(!db)return toast('還沒連上遊戲伺服器，請稍等或重新整理');
+ const s=await db.doc('wyp/'+c+'-r').get().catch(()=>null);if(!s||!s.exists)return toast('找不到房號 '+c);
+ const j=await db.doc('wyp/'+c+'-j-'+h32(name)).get().catch(()=>null);
+ if(j&&j.exists&&j.data().dev!==DEV)return toast('「'+name+'」已經有人用了，換個名字（可以加姓氏）');
+ code=c;me=name;
+ try{if(!(j&&j.exists))await db.doc('wyp/'+c+'-j-'+h32(name)).set({gid:c,type:'j',name,dev:DEV,t:Date.now()})}catch(e){code=null;return toast(NOPERM)}
+ enter(c,name)}
+function startDemo(){demo={docs:{}};code='DEMO';me='你';docs={};seenWin=null;seenCalls=-1;queue=[];lastRound=null;
+ const t=Date.now();demo.docs[K('r')]={gid:code,type:'r',seed:rid(),pool:POOL,env:0,creator:'你',round:1,names:null,fill:null,out:[],t};
+ ['你',...DEMO_BOTS].forEach((n,i)=>demo.docs[K('j-'+h32(n))]={gid:code,type:'j',name:n,dev:'x',t:t+i});docs={...demo.docs};render()}
+
+/* ---- 畫面 ---- */
+function nav(){$('#nav').innerHTML=`<button class="btn ghost" id="snd" aria-pressed="${sound}">${sound?'音效 開':'音效 關'}</button>`;$('#snd').onclick=()=>{sound=!sound;save('wy-snd',sound);unlock();nav();sfx('hit')}}
+function render(){if(ui.rolling)return;nav();if(!code)return landing();const D=derive();if(!D)return $('#app').innerHTML='<div class="wrap"><p class="stat">讀取房間中…</p></div>';
+ if(D.rd!==lastRound){lastRound=D.rd;seenWin=null;seenCalls=-1;queue=[];$('#ov').innerHTML='';showing=false}
+ if(D.phase==='lobby')return lobby(D);if(D.phase==='roll')return rollView(D);play(D)}
+function bar(D){return `<div class="ctl"><b>${demo?'模擬一局':'房號 '+esc(code)}</b><span>${demo?'你和 10 位電腦玩家，資料只在這支手機':'你是 '+esc(me)}</span><span style="margin-left:auto" class="row">${demo?'<button class="btn" id="dre">重新模擬</button>':''}${D&&D.creator===me&&D.phase==='game'&&!demo?'<button class="btn" id="again">同一房間再玩一局</button>':''}<button class="btn" id="lv">${demo?'離開模擬':'離開房間'}</button></span></div>`}
+function ask(msg,yes,fn){showing=true;$('#ov').innerHTML=`<div class="mdl" role="dialog" aria-modal="true"><div class="mdlb"><h2 style="font-size:22px">${esc(msg)}</h2><div class="row" style="justify-content:center"><button class="btn red" id="ay">${esc(yes)}</button><button class="btn" id="an">取消</button></div></div></div>`;
+ const close=()=>{$('#ov').innerHTML='';showing=false};$('#ay').onclick=()=>{close();fn();showNext()};$('#an').onclick=()=>{close();showNext()}}
+function bindBar(D){$('#lv').onclick=()=>{if(demo)return leave();ask('確定離開房間？之後可以用同一個名字和房號再加入。','離開',leave)};
+ if($('#dre'))$('#dre').onclick=()=>{startDemo();scrollTo(0,0)};
+ if($('#again'))$('#again').onclick=()=>ask('開新的一局？大家會回到房間重新擲骰子。','再玩一局',()=>put(K('r'),{...D.R,round:D.rd+1,names:null,fill:null,t:Date.now()}))}
+
+function landing(){
+ const st=ui.ld||(ui.ld={name:load('wy-name',''),code:(location.hash.match(/\d{4}/)||[''])[0]});
+ $('#app').innerHTML=`<div class="wrap hero"><h2>連成一線，<br>就去挑紅包</h2>
+  <ol class="steps">
+   <li>一個人開房間，其他人輸入房號和自己的名字加入。</li>
+   <li>大家到齊後，所有人同時擲骰子，點數大的先點。</li>
+   <li>照順序輪流，每人點一個合作單位，大家卡上有這個單位的格子都會變金色。</li>
+   <li>橫、直、斜連成一線，照連線的先後挑一個號碼紅包。全部的人都連線就結束。</li>
+  </ol></div>
+  <div class="box join" style="margin-top:18px">
+   ${dbState==='none'?'<p class="warn">這支手機讀不到遊戲資料：要登入 Claude（免費帳號就可以）再重新整理。下面的模擬不用登入。</p>':dbState==='err'?'<p class="warn">連不上遊戲伺服器，請確認網路後重新整理。</p>':dbState==='wait'?'<p class="note">連線中…</p>':''}
+   <label for="nmi"><b>你的名字</b></label><input id="nmi" maxlength="12" autocomplete="nickname" placeholder="例如：小明" value="${esc(st.name)}">
+   <label for="cdi"><b>房號</b>（開房的人不用填）</label><input id="cdi" inputmode="numeric" maxlength="4" placeholder="4 位數字" value="${esc(st.code)}">
+   <button class="btn pri" id="jn" style="min-height:56px;font-size:20px">加入房間</button>
+   <button class="btn" id="mk">我來開房間</button>
+   <p style="text-align:center;margin:6px 0 0"><a class="btn ghost" href="#" id="dm">先模擬一局看看</a></p>
+  </div>`;
+ const nm=()=>$('#nmi').value.trim();
+ $('#nmi').oninput=e=>{st.name=e.target.value;save('wy-name',st.name.trim())};$('#cdi').oninput=e=>{st.code=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=st.code};
+ $('#jn').onclick=()=>{unlock();if(!nm())return toast('先輸入名字');if(!/^\d{4}$/.test(st.code))return toast('輸入 4 位數房號');joinRoom(st.code,nm())};
+ $('#mk').onclick=()=>{unlock();if(!nm())return toast('先輸入名字');createRoom(nm())};
+ $('#dm').onclick=e=>{e.preventDefault();unlock();startDemo()}}
+
+function lobby(D){
+ const host=D.creator===me,inRoom=D.joined.includes(me);
+ const st=ui.lb||(ui.lb={pool:(D.R.pool||POOL).join('\n')});
+ $('#app').innerHTML=`<div class="wrap">${bar(D)}
+  <div class="box" style="text-align:center"><p style="margin:0;font-weight:700">房號</p><div class="code">${esc(code)}</div><p class="note" style="margin:0">其他人打開同一個網址，輸入這個房號和名字就能加入。</p></div>
+  <h3 style="text-align:center;margin-top:18px">已加入 ${D.joined.length} 人</h3>
+  <div class="plist">${D.joined.map(n=>`<span class="${n===me?'me':''}">${esc(n)}${host&&n!==me?`<button data-out="${esc(n)}" aria-label="把 ${esc(n)} 移出房間">✕</button>`:''}</span>`).join('')}</div>
+  ${!inRoom?'<p class="warn">你被移出這個房間了。</p>':''}
+  ${host?`<div class="box sec"><h3>房主設定</h3>
+    <label for="evi">紅包有幾包</label> <input id="evi" type="number" min="1" max="60" inputmode="numeric" style="width:90px" value="${D.R.env||''}" placeholder="${D.joined.length}"> <span class="note">不填就跟人數一樣。遊戲裡只有號碼，金額寫在實體紅包上。</span>
+    <details style="margin-top:12px"><summary>賓果格子：合作單位（${(D.R.pool||POOL).length} 個）</summary><textarea id="pli" rows="12" style="margin-top:8px">${esc(st.pool)}</textarea><p class="note">一行一個，至少 24 個。改完點別的地方就會存。</p></details>
+    <p style="margin-top:16px"><button class="btn pri" id="go" style="min-height:58px;font-size:20px;padding:0 28px" ${D.joined.length>=2?'':'disabled'}>人到齊了，大家擲骰子！</button></p></div>`
+  :`<p class="stat">等 ${esc(D.creator)} 宣布大家擲骰子…</p>`}</div>`;
+ bindBar(D);
+ document.querySelectorAll('[data-out]').forEach(b=>b.onclick=()=>ask('把「'+b.dataset.out+'」移出房間？','移出',()=>put(K('r'),{...D.R,out:[...(D.R.out||[]),b.dataset.out]})));
+ if(host){$('#evi').onchange=e=>{const v=Math.max(0,Math.min(60,Math.round(+e.target.value||0)));put(K('r'),{...D.R,env:v})};
+  $('#pli').onchange=e=>{st.pool=e.target.value;const pl=[...new Set(st.pool.split('\n').map(s=>s.trim()).filter(Boolean))];if(pl.length<24)return toast('至少要 24 個單位');save('wy-pool4',pl);put(K('r'),{...D.R,pool:pl})};
+  $('#go').onclick=()=>{unlock();put(K('r'),{...D.R,names:D.joined,env:D.R.env||D.joined.length,rollAt:Date.now()})}}}
+
+function rollView(D){
+ const mine=D.rolled[me],inGame=D.names.includes(me),host=D.creator===me,left=D.names.filter(n=>!D.rolled[n]);
+ $('#app').innerHTML=`<div class="wrap">${bar(D)}
+  <h2 style="text-align:center">擲骰子決定順序</h2><p class="note" style="text-align:center;margin-top:-4px">點數大的先點單位。同點的話由系統抽籤。</p>
+  ${!inGame?'<p class="warn">你不在這一局名單裡，可以在旁邊看。</p>':mine?`<div class="dice">${die(mine[0],'big')}${die(mine[1],'big')}</div><p class="stat">你擲出 ${sum(mine)} 點</p>`
+   :`<div class="dice" id="dz">${die(1,'big')}${die(1,'big')}</div><p style="text-align:center"><button class="btn pri" id="roll" style="min-height:64px;font-size:24px;padding:0 40px">擲骰子！</button></p>`}
+  <div class="rolls">${[...D.names].sort((a,b)=>(D.rolled[b]?sum(D.rolled[b]):-1)-(D.rolled[a]?sum(D.rolled[a]):-1)).map(n=>{const r=D.rolled[n];return `<div class="${n===me?'me':''}"><span>${esc(n)}</span>${r?`${die(r[0],'sm')}${die(r[1],'sm')}<span class="sum">${sum(r)}</span>`:'<span class="sum" style="font-size:14px;opacity:.6">還沒擲</span>'}</div>`}).join('')}</div>
+  <p class="stat">已擲 ${D.names.length-left.length} / ${D.N} 人，全部擲完就開始</p>
+  ${host&&left.length?`<p style="text-align:center"><button class="btn" id="fill">還沒擲的人幫他擲，直接開始</button></p>`:''}</div>`;
+ bindBar(D);
+ if($('#fill'))$('#fill').onclick=()=>put(K('r'),{...D.R,fill:Date.now()});
+ if($('#roll'))$('#roll').onclick=()=>{unlock();const fin=D.dice(me);ui.rolling=true;$('#roll').disabled=true;let i=0;
+  const tm=setInterval(()=>{i++;$('#dz').innerHTML=die(1+Math.floor(Math.random()*6),'big')+die(1+Math.floor(Math.random()*6),'big');sfx('tick');
+   if(i>=14){clearInterval(tm);$('#dz').innerHTML=die(fin[0],'big')+die(fin[1],'big');sfx('hit');setTimeout(()=>{ui.rolling=false;put(K('d-'+D.rd+'-'+h32(me)),{type:'d',name:me,t:Date.now()})},500)}},80)}}
+
+function play(D){
+ const inGame=D.names.includes(me),cd=inGame?D.card(me):null,cs=new Set(D.called),ok=cd?lineOf(cd,i=>cs.has(i)):[],inL=new Set(ok.flat());
+ let cardH='';
+ if(cd){let g='';cd.forEach((p,i)=>{g+=p<0?`<div class="cell free ${inL.has(i)?'ln':''}">Spot</div>`:`<div class="cell ${fit(D.pool[p])} ${cs.has(p)?'on':''} ${inL.has(i)?'ln':''}">${esc(D.pool[p])}</div>`});
+  cardH=`<div class="bcard"><div class="who"><b>${esc(me)}</b><span></span></div><div class="grid">${g}</div></div>`}
+ const myW=D.won.findIndex(w=>w.n===me),mine=myW>=0?D.won[myW]:null,needPick=mine&&myW<D.E&&!mine.no;
+ const wait=Math.floor((Date.now()-(D.lastT||Date.now()))/1000);
+ let top=`<div class="order">${D.seq.map((n,i)=>`<span class="${n===D.turn?'cur':''}">${i+1}. ${esc(n)} <small>${sum(D.rolled[n])}點</small></span>`).join('')}</div>`;
+ if(needPick)top+=`<div class="turn mine">你是第 ${myW+1} 個連線的！挑一個紅包號碼</div><div class="wall" style="margin:0 0 14px">${Array.from({length:D.E},(_,i)=>{const no=i+1,o=D.take[no];return o?`<div class="env open"><div><span class="no">${no}</span><span>${esc(o)}</span></div></div>`:`<button class="env pick" data-env="${no}" aria-label="${no} 號紅包"><span class="no">${no}</span></button>`}).join('')}</div>`;
+ if(D.over)top+=`<div class="turn">全部連線完畢，遊戲結束！</div>`;
+ else if(D.turn===me){top+=`<div class="turn mine">輪到你！點一個單位<small>紅框是你卡上有的，排在前面</small></div><div class="choose">${D.pool.map((t,i)=>i).filter(i=>!cs.has(i)).sort((a,b)=>cd.includes(b)-cd.includes(a)).map(i=>`<button data-call="${i}" class="${cd.includes(i)?'oncard':''}">${esc(D.pool[i])}</button>`).join('')}</div>`}
+ else top+=`<div class="turn">輪到 ${esc(D.turn)} 點單位…<small id="wt">${wait>5?`已經 ${wait} 秒`:''}</small>${wait>=HELP?`<button class="btn" id="help" style="margin-left:auto">幫他隨機點一個</button>`:''}</div>`;
+ if(D.called.length)top+=`<div class="feed">${D.called.slice(-3).reverse().map((x,j)=>{const k=D.called.length-1-j;return `<div><b>${esc(D.by[k])}</b> 點了 <b>${esc(D.pool[x])}</b></div>`}).join('')}</div>`;
+ const need=cd?Math.min(...LINES.map(l=>l.filter(i=>cd[i]>=0&&!cs.has(cd[i])).length)):null;
+ $('#app').innerHTML=`<div class="wrap">${bar(D)}${top}${cardH}
+  ${!inGame?'<p class="warn">你不在這一局名單裡，可以在旁邊看。</p>':mine?`<div class="mine">你是第 ${myW+1} 個連線${mine.no?`，紅包是 ${mine.no} 號`:''}</div>`:`<p class="stat">${need===1?'差 1 格就連線！':`最快還差 ${need} 格連線`}</p>`}
+  <div class="box sec"><div class="row"><h3 style="margin:0">連線名次</h3><span class="note" style="margin:0">${D.won.length} / ${D.N} 人</span></div>
+   ${D.won.length?`<table class="res"><thead><tr><th>名次</th><th>名字</th><th>紅包</th></tr></thead><tbody>${D.won.map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.n)}</td><td>${w.no?w.no+' 號':i<D.E?'挑選中':'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">還沒有人連線。</p>'}</div>
+ </div>`;
+ bindBar(D);
+ const rd=D.rd;
+ document.querySelectorAll('[data-call]').forEach(b=>b.onclick=()=>{unlock();const E=derive();if(E.turn!==me)return;put(K('c-'+rd+'-'+E.k),{type:'c',k:E.k,idx:+b.dataset.call,by:me,t:Date.now()})});
+ document.querySelectorAll('[data-env]').forEach(b=>b.onclick=()=>{unlock();put(K('e-'+rd+'-'+h32(me)),{type:'e',name:me,no:+b.dataset.env,t:Date.now()})});
+ if($('#help'))$('#help').onclick=()=>{const E=derive();if(!E.turn||E.turn===me)return;const left=E.pool.map((_,i)=>i).filter(i=>!E.called.includes(i));put(K('c-'+rd+'-'+E.k),{type:'c',k:E.k,idx:left[Math.floor(Math.random()*left.length)],by:E.turn,helper:me,t:Date.now()})};
+ events(D,cd)}
+
+let wasTurn=false;
+function events(D,cd){
+ if(seenCalls>=0&&D.called.length>seenCalls){const x=D.called[D.called.length-1];sfx(cd&&cd.includes(x)?'hit':'draw')}
+ seenCalls=D.called.length;
+ const myTurn=D.turn===me;if(myTurn&&!wasTurn)sfx('turn');wasTurn=myTurn;
+ if(seenWin==null)seenWin=D.won.length;
+ while(seenWin<D.won.length){queue.push({...D.won[seenWin],r:seenWin+1});seenWin++}
+ if(queue.length>2)queue=queue.slice(-1);
+ showNext()}
+function showNext(){if(showing||!queue.length)return;showing=true;const w=queue.shift(),isMe=w.n===me;
+ $('#ov').innerHTML=`<div class="mdl" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mdlb"><p style="margin:0;font-weight:700">第 ${w.r} 個連線</p><h2 id="mt" style="font-size:30px">${esc(w.n)}</h2><p style="margin:0;font-size:20px;font-weight:900">${isMe?'恭喜你！快去挑紅包號碼':'賓果！'}</p><button class="btn pri" id="ok">好</button></div></div>`;
+ sfx('win');if(isMe)confetti();$('#ok').onclick=closeM;setTimeout(()=>{if($('#ok'))closeM()},isMe?6000:3500)}
+function closeM(){$('#ov').innerHTML='';showing=false;showNext()}
+
+/* ---- 模擬：電腦玩家 ---- */
+setInterval(()=>{if(!demo||showing||ui.rolling)return;docs={...demo.docs};const D=derive();if(!D)return;const now=Date.now(),w=(id,d)=>{demo.docs[id]={gid:code,...d}};
+ if(D.phase==='lobby')return;
+ if(D.phase==='roll'){const b=D.names.filter(n=>n!=='你'&&!D.rolled[n]);if(!b.length)return;const n=b[Math.floor(Math.random()*b.length)];w(K('d-'+D.rd+'-'+h32(n)),{type:'d',name:n,t:now});docs={...demo.docs};return render()}
+ const pend=D.won.find((x,r)=>r<D.E&&!x.no&&x.n!=='你');
+ if(pend){const free=Array.from({length:D.E},(_,i)=>i+1).filter(x=>!D.take[x]);w(K('e-'+D.rd+'-'+h32(pend.n)),{type:'e',name:pend.n,no:free[Math.floor(Math.random()*free.length)],t:now});docs={...demo.docs};return render()}
+ if(D.over||!D.turn||D.turn==='你'||now-(D.lastT||0)<1800)return;
+ const cs=new Set(D.called),cd=D.card(D.turn),left=D.pool.map((_,i)=>i).filter(i=>!cs.has(i)),mn=left.filter(i=>cd.includes(i)),pl=mn.length&&Math.random()<.8?mn:left;
+ w(K('c-'+D.rd+'-'+D.k),{type:'c',k:D.k,idx:pl[Math.floor(Math.random()*pl.length)],by:D.turn,t:now});docs={...demo.docs};render()},700);
+
+/* ---- 同步：訂閱這個房間的所有資料，另外每 2 秒再讀一次 ---- */
+let unsub=null,sig='',busy=false;
+const q=()=>db.collection('wyp').where('gid','==',code);
+function got(qs){if(demo||!qs||!qs.docs)return;const nd={};for(const d of qs.docs)nd[d.id]=d.data();
+ for(const k in docs)if(!(k in nd)&&docs[k]&&Date.now()-(docs[k].t||0)<8000)nd[k]=docs[k];
+ const s=JSON.stringify(nd);if(s===sig)return;sig=s;docs=nd;render()}
+function sub(){if(demo||!db||!code)return;if(unsub)try{unsub()}catch(e){}sig='';unsub=q().onSnapshot(got,()=>{})}
+setInterval(()=>{if(demo||!db||!code||busy||document.visibilityState!=='visible')return;busy=true;q().get().then(got).catch(()=>{}).finally(()=>{busy=false})},2000);
+setInterval(()=>{if(!code||ui.rolling)return;const D=derive();if(!D||D.phase!=='game'||D.over||D.turn===me)return;const w=Math.floor((Date.now()-(D.lastT||Date.now()))/1000),el=$('#wt');if(el)el.textContent=w>5?`已經 ${w} 秒`:'';if(w>=HELP&&!$('#help'))render()},1000);
+document.addEventListener('pointerdown',unlock,{once:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#ok'))closeM()});
+window.__t={derive:()=>derive(),docs:()=>docs};
+render();
+const saved=load('wy-room',null);
+const ready=d=>{db=d;dbState='ok';if(saved&&saved.code&&!code)enter(saved.code,saved.name);else render()};
+if(!INCLAUDE){mqttDB().then(ready).catch(()=>{dbState='err';render()})}
+else if(window.claude&&window.claude.use){window.claude.use('db').then(d=>{if(!d){dbState='none';return render()}db=d;dbState='ok';if(saved&&saved.code&&!code)enter(saved.code,saved.name);else render()}).catch(()=>{dbState='err';render()});setTimeout(()=>{if(dbState==='wait'){dbState='err';render()}},15000)}
+else{dbState='none';render()}
+}
+</script>
+</body></html>
