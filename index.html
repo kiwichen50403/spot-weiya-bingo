@@ -52,6 +52,14 @@ h2{font-size:24px;margin:0 0 10px;line-height:1.15}h3{margin:0 0 8px;font-size:1
 .bcard .who{color:#fff;display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 10px;gap:8px}
 .bcard .who b{font-size:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bcard .who a{color:#fff;font-size:14px;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.gw{position:relative}
+.strike{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.strike line{stroke-linecap:round;fill:none}
+.strike .bg{stroke:#fff;stroke-width:4.2;opacity:.9}
+.strike .fg{stroke:#8f0a20;stroke-width:2.4}
+.strike .new{stroke-dasharray:150;stroke-dashoffset:150;animation:drawl .7s ease-out forwards}
+@keyframes drawl{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.strike .new{animation:none;stroke-dashoffset:0}}
 .cell{aspect-ratio:1;border-radius:11px;background:#fff;color:#2b1216;font-size:clamp(11px,3.3vw,15px);font-weight:900;display:grid;place-items:center;text-align:center;line-height:1.15;padding:3px;position:relative;overflow-wrap:anywhere}
 .cell.sm{font-size:clamp(10px,2.9vw,13px)}.cell.xs{font-size:clamp(9px,2.5vw,12px);overflow-wrap:normal;word-break:break-all}
 .cell.on{background:var(--gold);color:#3a1a00}
@@ -335,11 +343,17 @@ function rollView(D){
   const tm=setInterval(()=>{i++;$('#dz').innerHTML=die(1+Math.floor(Math.random()*6),'big')+die(1+Math.floor(Math.random()*6),'big');sfx('tick');
    if(i>=14){clearInterval(tm);$('#dz').innerHTML=die(fin[0],'big')+die(fin[1],'big');sfx('hit');setTimeout(()=>{ui.rolling=false;put(K('d-'+D.rd+'-'+h32(me)),{type:'d',name:me,t:Date.now()})},500)}},80)}}
 
+/* 完成的線直接畫一條線上去；新完成的線會有畫線動畫 */
+function strike(ok){if(!ok.length)return'';const seen=ui.drawn||(ui.drawn={}),key=code+'|'+lastRound,old=seen[key]||(seen[key]=new Set());
+ const pt=i=>[10+20*(i%5),10+20*Math.floor(i/5)];
+ const ls=ok.map(l=>{const[a,b]=[pt(l[0]),pt(l[4])],dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy),e=6/n,x1=a[0]-dx*e,y1=a[1]-dy*e,x2=b[0]+dx*e,y2=b[1]+dy*e,k=l.join(','),nw=!old.has(k);old.add(k);
+  return `<line class="bg ${nw?'new':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/><line class="fg ${nw?'new':''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`}).join('');
+ return `<svg class="strike" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${ls}</svg>`}
 function play(D){
  const inGame=D.names.includes(me),cd=inGame?D.card(me):null,cs=new Set(D.called),ok=cd?lineOf(cd,i=>cs.has(i)):[],inL=new Set(ok.flat());
  let cardH='';
  if(cd){let g='';cd.forEach((p,i)=>{g+=p<0?`<div class="cell free ${inL.has(i)?'ln':''}">Spot</div>`:`<div class="cell ${fit(D.pool[p])} ${cs.has(p)?'on':''} ${inL.has(i)?'ln':''}">${esc(D.pool[p])}</div>`});
-  cardH=`<div class="bcard"><div class="who"><b>${esc(me)}</b><span></span></div><div class="grid">${g}</div></div>`}
+  cardH=`<div class="bcard"><div class="who"><b>${esc(me)}</b><span></span></div><div class="gw"><div class="grid">${g}</div>${strike(ok)}</div></div>`}
  const myW=D.won.findIndex(w=>w.n===me),mine=myW>=0?D.won[myW]:null,needPick=mine&&myW<D.E&&!mine.no;
  const wait=Math.floor((Date.now()-(D.lastT||Date.now()))/1000);
  let top=`<div class="order">${D.seq.map((n,i)=>`<span class="${n===D.turn?'cur':D.won.some(w=>w.n===n)?'done':''}">${i+1}. ${esc(n)} <small>${D.won.some(w=>w.n===n)?'完成':sum(D.rolled[n])+'點'}</small></span>`).join('')}</div>`;
@@ -352,7 +366,7 @@ function play(D){
  $('#app').innerHTML=`<div class="wrap">${bar(D)}${top}${cardH}
   ${!inGame?'<p class="warn">你不在這一局名單裡，可以在旁邊看。</p>':mine?`<div class="mine">你是第 ${myW+1} 個完成${mine.no?`，紅包是 ${mine.no} 號`:''}<small style="display:block;font-size:14px;margin-top:4px">不用再點了，看大家繼續</small></div>`:`<p class="stat">${ok.length?`已連 ${ok.length} / ${D.NEED} 條線・`:''}${need===1?'下一條差 1 格！':`下一條最快差 ${need} 格`}</p>`}
   <div class="box sec"><div class="row"><h3 style="margin:0">完成名次</h3><span class="note" style="margin:0">${D.won.length} / ${D.N} 人</span></div>
-   ${D.won.length?`<table class="res"><thead><tr><th>名次</th><th>名字</th><th>紅包</th></tr></thead><tbody>${D.won.map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.n)}</td><td>${w.no?w.no+' 號':i<D.E?'挑選中':'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">還沒有人連線。</p>'}</div>
+   ${D.won.length?`<table class="res"><thead><tr><th>名次</th><th>名字</th><th>紅包</th></tr></thead><tbody>${D.won.map((w,i)=>`<tr><td>${i+1}</td><td>${esc(w.n)}</td><td>${w.no?w.no+' 號':i<D.E?'挑選中':'—'}</td></tr>`).join('')}</tbody></table>`:'<p class="note">還沒有人完成。</p>'}</div>
  </div>`;
  bindBar(D);
  const rd=D.rd;
