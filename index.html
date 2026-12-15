@@ -162,12 +162,12 @@ const DEMO_BOTS=['小明','小華','阿凱','佳佳','Amy','Ben','小芸','阿�
 
 /* ---- 即時同步：在 Claude 裡用內建資料庫；放在一般網站（GitHub Pages）時用公開的 MQTT 伺服器，不用登入 ---- */
 const INCLAUDE=!!(window.claude&&window.claude.use);
-const MQ={urls:['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],base:'spotweiya2026k7'};
+const MQ={urls:['wss://broker.hivemq.com:8884/mqtt'],base:'spotweiya2026k7'};
 const NOPERM=INCLAUDE?'沒有權限寫入：請 Kiwi 把你加進這個網頁的分享名單（可以編輯）':'送不出去：請確認網路後再試一次';
 function mqttDB(){return new Promise((res,rej)=>{
  const go=()=>{let i=0;const tryUrl=()=>{if(i>=MQ.urls.length)return rej(new Error('no broker'));const url=MQ.urls[i++];
   const cli=mqtt.connect(url,{clientId:'w'+rid(),reconnectPeriod:2000,connectTimeout:8000,keepalive:30});let ok=false;
-  const to=setTimeout(()=>{if(!ok){cli.end(true);tryUrl()}},9000);
+  const to=setTimeout(()=>{if(!ok){cli.end(true);tryUrl()}},15000);
   cli.on('connect',()=>{if(ok)return;ok=true;clearTimeout(to);res(make(cli))})};tryUrl()};
  if(window.mqtt)return go();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js';sc.onload=go;sc.onerror=rej;document.head.append(sc)});
  function make(cli){const cache={},subs={},L={};const roomOf=id=>id.split('-')[0],top=id=>MQ.base+'/'+roomOf(id)+'/'+id;
